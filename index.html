@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#28204e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wingo Analyzer">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Wingo Analyzer</title>
+<style>
+:root{color-scheme:dark;--bg:#17152b;--panel:#242044;--panel2:#302a59;--text:#f7f5ff;--muted:#bcb6d7;--line:#494269;--green:#25bd7a;--red:#ef6262;--violet:#c46be0;--blue:#75a9f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+main{max-width:720px;margin:auto;padding:18px 0 32px}.hero{background:linear-gradient(130deg,#29214f,#51408f);border-radius:20px;padding:20px;margin-bottom:14px}.eyebrow{font-size:11px;letter-spacing:2px;color:#d6cfff}.hero h1{font-size:27px;margin:5px 0}.muted{color:var(--muted);font-size:13px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}.metric,.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{font-size:25px}.card{margin:13px 0}.card h2{font-size:17px;margin:0 0 12px}textarea{width:100%;min-height:125px;resize:vertical;background:#19172f;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:14px/1.6 ui-monospace,monospace}button{border:0;border-radius:11px;padding:12px 15px;font-weight:700;font-size:14px;cursor:pointer}.primary{background:#8069ef;color:white;flex:1}.secondary{background:var(--panel2);color:white;border:1px solid var(--line)}.actions{display:flex;gap:9px;margin-top:10px}.error{color:#ff8585;font-size:13px;margin-top:7px}.bars{display:grid;gap:12px}.barrow{display:grid;grid-template-columns:30px 1fr auto;gap:9px;align-items:center;font-size:13px}.digit{width:29px;height:29px;display:grid;place-items:center;background:var(--panel2);border-radius:50%;font-weight:700}.track{height:9px;background:#3b355e;border-radius:20px;overflow:hidden}.fill{height:100%;border-radius:20px}.linehead{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}.note{background:#30284d;border-radius:11px;padding:12px;font-size:13px;line-height:1.6}.chips{display:flex;flex-wrap:wrap;gap:7px}.chip{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#302a59}.footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}.green{color:var(--green)}.red{color:var(--red)}.violet{color:var(--violet)}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+ <div class="eyebrow">WINGO STATISTICS</div><h1>📊 Wingo Analyzer</h1>
+ <div class="muted">History-based statistical dashboard</div>
+ <div class="stats">
+  <div class="metric"><small>TOTAL RESULTS</small><strong id="total">57</strong></div>
+  <div class="metric"><small>UNIQUE DIGITS</small><strong id="unique">10/10</strong></div>
+ </div>
+</header>
+<section class="card">
+ <h2>📥 Enter game history</h2>
+ <p class="muted">Enter one-digit results from newest to oldest. Separate with spaces, commas, or new lines.</p>
+ <textarea id="results" aria-label="Game history">1,5,7,9,4,2,4,1,6,5,6,7,1,7,0,9,5,8,7,9,7,9,1,4,7,2,0,8,4,8,8,4,9,7,6,0,9,6,8,9,3,3,6,2,7,0,6,1,6,5,0,6,8,3,1,5,6</textarea>
+ <div class="actions"><button class="primary" id="analyze">Analyze results</button><button class="secondary" id="clear">Clear</button></div>
+ <div id="error" class="error" role="status"></div>
+</section>
+<section class="card"><h2>🔥 Number frequency</h2><div id="hotcold" class="stats"></div><div id="numberBars" class="bars" style="margin-top:14px"></div></section>
+<section class="card"><h2>📈 Big / Small</h2>
+ <div class="linehead"><span>Big (5–9)</span><b id="bigPct">—</b></div><div class="track"><div id="bigBar" class="fill" style="background:#e9a34c;width:0"></div></div>
+ <div class="linehead" style="margin-top:12px"><span>Small (0–4)</span><b id="smallPct">—</b></div><div class="track"><div id="smallBar" class="fill" style="background:var(--blue);width:0"></div></div>
+ <p class="muted" id="bigCount"></p>
+</section>
+<section class="card"><h2>🎨 Color distribution</h2><p class="muted">Standard mapping used here: Green 1, 3, 7, 9; Red 2, 4, 6, 8; Violet overlay on 0 and 5.</p><div id="colors" class="bars"></div></section>
+<section class="card"><h2>🧪 Statistical notes</h2><div id="insight" class="note">Analyzing…</div><p class="muted">Past frequency does not predict the next result. If each round is independent and fair, each digit has a theoretical 10% chance per round.</p></section>
+<section class="card"><h2>🕘 Latest entered results</h2><div id="recent" class="chips"></div></section>
+<div class="footer">Wingo Analyzer · Independent statistics tool · Not connected to Jai Club or any game server.</div>
+</main>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id);
+ const saved=localStorage.getItem('wingo-results');
+ if(saved) $('results').value=saved;
+ function analyze(){
+  const raw=$('results').value.trim();
+  const parts=raw?raw.split(/[\\s,;]+/).filter(Boolean):[];
+  if(!parts.length||parts.some(x=>!/^[0-9]$/.test(x))){$('error').textContent='Enter one or more individual digits from 0 to 9.';return;}
+  $('error').textContent='';
+  const a=parts.map(Number),n=a.length,c=Array(10).fill(0);a.forEach(x=>c[x]++);
+  localStorage.setItem('wingo-results',a.join(','));
+  const max=Math.max(...c),min=Math.min(...c),hot=c.map((v,i)=>v===max?i:null).filter(v=>v!==null),cold=c.map((v,i)=>v===min?i:null).filter(v=>v!==null);
+  $('total').textContent=n;$('unique').textContent=c.filter(Boolean).length+'/10';
+  $('hotcold').innerHTML=`<div class="metric"><small>HOT · ${max} TIMES</small><strong class="green">${hot.join(', ')}</strong></div><div class="metric"><small>COLD · ${min} TIMES</small><strong class="red">${cold.join(', ')}</strong></div>`;
+  $('numberBars').innerHTML=c.map((v,i)=>`<div class="barrow"><span class="digit">${i}</span><div class="track"><div class="fill" style="width:${max?v/max*100:0}%;background:${[0,5].includes(i)?'var(--violet)':[1,3,7,9].includes(i)?'var(--green)':'var(--red)'}"></div></div><b>${v} <span class="muted">${(v/n*100).toFixed(1)}%</span></b></div>`).join('');
+  const big=a.filter(x=>x>=5).length,small=n-big;
+  $('bigPct').textContent=(big/n*100).toFixed(1)+'%';$('smallPct').textContent=(small/n*100).toFixed(1)+'%';
+  $('bigBar').style.width=big/n*100+'%';$('smallBar').style.width=small/n*100+'%';$('bigCount').textContent=`Big: ${big} · Small: ${small} · Total: ${n}`;
+  const red=a.filter(x=>[2,4,6,8].includes(x)).length,green=a.filter(x=>[1,3,7,9].includes(x)).length,violet=a.filter(x=>[0,5].includes(x)).length;
+  $('colors').innerHTML=[['Red',red,'var(--red)'],['Green',green,'var(--green)'],['Violet overlay',violet,'var(--violet)']].map(([name,v,col])=>`<div><div class="linehead"><span>${name}</span><b>${v} · ${(v/n*100).toFixed(1)}%</b></div><div class="track"><div class="fill" style="width:${v/n*100}%;background:${col}"></div></div></div>`).join('');
+  const expected=n/10,chi=c.reduce((s,v)=>s+(v-expected)**2/expected,0);
+  let run=1,longest=1;for(let i=1;i<n;i++){run=a[i]===a[i-1]?run+1:1;longest=Math.max(longest,run);}
+  $('insight').innerHTML=`Sample size: <b>${n}</b><br>Chi-square statistic against equal digit frequencies: <b>${chi.toFixed(2)}</b> (descriptive, not proof of manipulation).<br>Longest adjacent same-digit run: <b>${longest}</b>.<br>Most frequent digit(s): <b>${hot.join(', ')}</b>. Least frequent: <b>${cold.join(', ')}</b>.`;
+  $('recent').innerHTML=a.slice(0,30).map(x=>`<span class="chip" style="color:${[0,5].includes(x)?'var(--violet)':[1,3,7,9].includes(x)?'var(--green)':'var(--red)'}">${x}</span>`).join('');
+ }
+ $('analyze').addEventListener('click',analyze);
+ $('clear').addEventListener('click',()=>{$('results').value='';localStorage.removeItem('wingo-results');$('error').textContent='History cleared. Enter new results.';$('total').textContent='0';$('unique').textContent='0/10';$('hotcold').innerHTML='';$('numberBars').innerHTML='';$('colors').innerHTML='';$('recent').innerHTML='';$('insight').textContent='Add results to analyze.';$('bigPct').textContent='—';$('smallPct').textContent='—';$('bigBar').style.width='0';$('smallBar').style.width='0';$('bigCount').textContent='';});
+ analyze();
+})();
+</script>
+</body></html>

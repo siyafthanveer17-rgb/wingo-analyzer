@@ -1,0 +1,9 @@
+{
+  "name": "Wingo Analyzer",
+  "short_name": "Wingo Analyzer",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#17152b",
+  "theme_color": "#28204e",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
