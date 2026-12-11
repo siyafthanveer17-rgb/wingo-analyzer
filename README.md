@@ -1,0 +1,2 @@
+# wingo-analyzer
+So good
